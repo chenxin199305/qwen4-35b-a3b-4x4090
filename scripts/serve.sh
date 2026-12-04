@@ -88,7 +88,7 @@ CMD=(
 )
 
 if [[ "${DRY_RUN:-0}" == "1" ]]; then
-    printf '%q ' "${CMD[@]}"
+    printf '%q ' "${CMD[@]}" | sed -E 's/(--api-key )[^ ]+/\1<redacted>/'
     printf '\n'
     exit 0
 fi
