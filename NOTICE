@@ -1,0 +1,9 @@
+Qwen4-35B-A3B on 4x RTX 4090
+Copyright 2026
+
+This repository contains deployment scripts and notes only. It does not
+distribute model weights. The Qwen4-35B-A3B checkpoint is published by the
+Qwen team under the Apache-2.0 license; obtain it from its publisher and
+comply with its terms.
+
+vLLM is licensed under the Apache-2.0 license.
