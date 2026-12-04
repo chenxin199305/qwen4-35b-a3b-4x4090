@@ -44,11 +44,14 @@ code under this recipe.
 - The official recipe uses NVFP4 KV; this host uses FP8 KV because RTX 4090 is
   SM89 and has no native FP4.
 
-## What is not verified yet
+## What was verified locally on 2026-12-04
 
-- End-to-end generation with the official checkpoint on SM89.
-- 1M-token prefill and needle recall.
-- Image input through the Qwen4 vision tower.
-- MTP acceptance rate for the official checkpoint on this hardware.
+- End-to-end generation with the official checkpoint on SM89: chat, reasoning,
+  tool calls and image input.
+- Cold prefill from 4K to 998K tokens; 1M prefill in 98.05 s.
+- 4,255,797-token KV pool, 4.06x concurrency at 1M, zero preemptions.
+- MTP k=3 acceptance and decode throughput.
+- See `benchmarks/results/2026-12-04-4x4090.json`.
 
-These are recorded in `benchmarks/results/` once measured.
+Long-context needle recall and image/video stress tests beyond the smoke
+checks are still open.

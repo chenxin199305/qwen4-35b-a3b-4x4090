@@ -1,0 +1,68 @@
+{
+  "base_url": "http://127.0.0.1:12345/v1",
+  "model": "qwen4-35b-a3b",
+  "max_tokens": 256,
+  "levels": [
+    {
+      "concurrency": 1,
+      "ok": 1,
+      "errors": 0,
+      "wall_s": 1.314,
+      "aggregate_tok_s": 194.9,
+      "ttft_s": [
+        0.036,
+        0.036
+      ],
+      "per_stream_tok_s": [
+        200.4,
+        200.4
+      ]
+    },
+    {
+      "concurrency": 4,
+      "ok": 4,
+      "errors": 0,
+      "wall_s": 1.802,
+      "aggregate_tok_s": 568.4,
+      "ttft_s": [
+        0.04,
+        0.088
+      ],
+      "per_stream_tok_s": [
+        145.4,
+        157.2
+      ]
+    },
+    {
+      "concurrency": 8,
+      "ok": 8,
+      "errors": 0,
+      "wall_s": 2.162,
+      "aggregate_tok_s": 947.4,
+      "ttft_s": [
+        0.041,
+        0.097
+      ],
+      "per_stream_tok_s": [
+        124.0,
+        135.4
+      ]
+    },
+    {
+      "concurrency": 16,
+      "ok": 16,
+      "errors": 0,
+      "wall_s": 4.013,
+      "aggregate_tok_s": 1020.7,
+      "ttft_s": [
+        0.05,
+        1.095
+      ],
+      "per_stream_tok_s": [
+        64.6,
+        98.8
+      ]
+    }
+  ],
+  "median_aggregate_tok_s": 757.9
+}

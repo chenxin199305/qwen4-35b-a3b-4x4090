@@ -1,0 +1,23 @@
+{
+  "base_url": "http://127.0.0.1:12345/v1",
+  "model": "qwen4-35b-a3b",
+  "max_tokens": 256,
+  "levels": [
+    {
+      "concurrency": 32,
+      "ok": 32,
+      "errors": 0,
+      "wall_s": 4.993,
+      "aggregate_tok_s": 1640.6,
+      "ttft_s": [
+        0.067,
+        0.363
+      ],
+      "per_stream_tok_s": [
+        53.3,
+        58.3
+      ]
+    }
+  ],
+  "median_aggregate_tok_s": 1640.6
+}

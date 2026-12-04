@@ -33,7 +33,8 @@ check_vllm_version() {
     local expected actual
     expected="${VLLM_VERSION:-0.34.0}"
     actual="$("$(vllm_python)" -c 'import vllm; print(vllm.__version__)')"
-    [[ "$actual" == "$expected" ]] || die "vLLM $actual found, expected $expected. The Qwen4 MoE path is version-specific."
+    [[ "$actual" == "$expected" || "$actual" == "$expected"+* ]] || \
+        die "vLLM $actual found, expected $expected. The Qwen4 MoE path is version-specific."
 }
 
 gpu_count() {

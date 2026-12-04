@@ -85,6 +85,24 @@ uv pip install --python "$VENV/bin/python" \
 (`nvidia-cutlass-dsl[cu13]`, `humming-kernels[cu13]`, `tilelang`). They are not
 needed for the SM89 build; install them only if the wheel import complains.
 
+## 4b. SM89 / GCC 11 adjustment
+
+vLLM 0.34's CMake refuses GCC < 13 because DeepGEMM and DeepSelect use C++20
+`<format>` in host code. Those projects are Hopper/Blackwell-only; on Ada they
+are not used. This recipe disables them instead of installing a second
+toolchain:
+
+- In `CMakeLists.txt`, replace the DeepGEMM include with
+  `set(deepgemm_SOURCE_DIR ...)` and comment out the `deepselect`,
+  `fmha_sm100`, `flashmla`, `flashkda` and `tml_fa4` includes.
+- In `setup.py`, keep only `vllm.vllm_flash_attn._vllm_fa2_C` in the CUDA
+  extension list; drop FA3, FA4, FlashMLA, DeepSelect, FlashKDA, DeepGEMM,
+  `fmha_sm100` and `tml_fa4`.
+
+The model path on SM89 uses the standard FusedMoE backend, not DeepGEMM
+MegaMoE. If you build on a host with GCC 13 and Hopper/Blackwell cards, keep
+the upstream files and ignore this section.
+
 ## 5. Build
 
 ```bash

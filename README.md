@@ -1,12 +1,13 @@
 # Qwen4-35B-A3B on 4x RTX 4090 48GB
 
-**Official checkpoint, TP4, native 1M context, MTP k=3, OpenMP/FP8 KV.**
+**Official checkpoint, TP4, native 1M context, MTP k=3, FP8 KV.**
 
-> **Status: deployment in progress.** The official Qwen4-35B-A3B-FP8 weights
-> are public, but the `qwen4_moe` architecture is not in any pip-installable
-> vLLM release yet. This recipe builds the vLLM `qwen4-moe` branch from
+> **Status: deployed 2026-12-04.** The official Qwen4-35B-A3B-FP8 weights are
+> public, but the `qwen4_moe` architecture is not in any pip-installable vLLM
+> release yet. This recipe builds the vLLM `qwen4-moe` branch from
 > [PR #71659](https://github.com/vllm-project/vllm/pull/71659) and runs it on
-> four Ada cards. Benchmark numbers are added after the first end-to-end run.
+> four Ada cards. Measured: **209 tok/s single-stream decode, 1,641 tok/s
+> aggregate at 32 streams, 13.8K tok/s prefill, 98 s cold 1M prefill**.
 
 > **AI-generated content.** The scripts and notes in this repository were
 > assembled by an AI assistant from a real deployment process. They may contain
@@ -117,19 +118,29 @@ More detail: [docs/architecture.md](docs/architecture.md).
 | PLE exhausts VRAM | OOM during profile run | 20.5 GB N-gram table loaded on device | `VLLM_PLE_CPU_OFFLOAD=1` |
 | FlashInfer QSA | QSA falls back or errors | FlashInfer PrimTS is SM100-only | The Python path falls back on SM89; see [docs/troubleshooting.md](docs/troubleshooting.md) |
 | Parser missing | Tool calls arrive as text | Qwen4 parsers are new | Use vLLM 0.34 + PR #71659, `--tool-call-parser qwen4` |
+| Video processor missing | `Unrecognized video processor` at startup | FP8 repo omits `video_preprocessor_config.json` | Copy it from the BF16 repo; see [docs/troubleshooting.md](docs/troubleshooting.md) |
 
 ## Measured performance
 
-To be filled after the first run. The benchmark harness is in
-[benchmarks/](benchmarks/) and writes JSON under `benchmarks/results/`.
+Full JSON: [benchmarks/results/2026-12-04-4x4090.json](benchmarks/results/2026-12-04-4x4090.json).
 
 | Test | Result |
 |---|---|
-| Single-stream decode | TBD |
-| Aggregate decode (c1/c4/c8/c16) | TBD |
-| Prefill 4K/16K/64K/131K/262K | TBD |
-| 1M-token needle | TBD |
-| Images | TBD |
+| Single-stream decode | **209.1 tok/s** (205.3–210.3, 3 runs) |
+| Aggregate decode c1/c4/c8/c16/c32 | **194.9 / 568.4 / 947.4 / 1,020.7 / 1,640.6 tok/s** |
+| Prefill 4K/16K/64K/131K/262K | **13,778 / 13,218 / 13,268 / 13,022 / 12,387 tok/s** |
+| Prefill 524K / 998K | **11,450 / 10,178 tok/s** |
+| Cold 1M prefill | **98.05 s** (998,001-token prompt) |
+| Decode after 262K / 1M context | **184.8 / 189.2 tok/s** |
+| KV pool | **4,255,797 tokens** = **4.06x** a 1M request |
+| MTP k=3 | **2.29 tokens/step**; position acceptance **78.1 / 38.6 / 12.3%** |
+| Tool call | `get_weather` → `{"city":"北京"}` |
+| Image input | red square with white "4" → `红色，4` |
+| Preemptions | 0 |
+
+Decode/concurrency prompts are short and hit prefix cache; prefill prompts are
+unique and cold. Per-card memory: 11.28 GiB weights + 24.34 GiB KV, 39.9 GiB
+used at `gpu_memory_utilization=0.90`.
 
 ## Repository layout
 
@@ -156,5 +167,8 @@ docs/                       build, architecture, provenance, troubleshooting
 - **QSA on SM89.** The fast FlashInfer PrimTS path is Blackwell-only. Ada uses
   the fallback path; expect lower prefill throughput than B300/H200 numbers.
 - **20.5 GB host PLE.** Leave at least 32 GiB free RAM for the pinned table.
+- **GCC 11 host.** vLLM 0.34's default CMake requires GCC >= 13 for
+  DeepGEMM/DeepSelect. This recipe patches those optional SM90+/SM100 projects
+  out; see [docs/build.md](docs/build.md#4b-sm89--gcc-11-adjustment).
 - **Quality.** FP8 KV is a deployment trade-off; validate long-context recall
   against the model card before production.

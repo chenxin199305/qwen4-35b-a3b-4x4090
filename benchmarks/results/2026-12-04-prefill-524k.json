@@ -1,0 +1,14 @@
+{
+  "base_url": "http://127.0.0.1:12345/v1",
+  "model": "qwen4-35b-a3b",
+  "decode": [],
+  "decode_median_tok_s": 0,
+  "prefill": [
+    {
+      "target_tokens": 524288,
+      "prompt_tokens": 524834,
+      "ttft_s": 45.835,
+      "prefill_tok_s": 11450.4
+    }
+  ]
+}

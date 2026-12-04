@@ -27,6 +27,20 @@ Order of checks:
 The 20.5 GB PLE table is pinned host RAM. If the host is short on memory, the
 model load will fail before the GPU OOM. Free at least 32 GiB.
 
+## `Unrecognized video processor` at startup
+
+The FP8 repository currently ships `preprocessor_config.json` but no
+`video_preprocessor_config.json`. vLLM resolves a Qwen3VL video processor and
+fails before the engine starts. Copy the file from the BF16 sibling:
+
+```bash
+curl -L -o "$MODEL_PATH/video_preprocessor_config.json" \
+  https://modelscope.cn/models/Qwen/Qwen4-35B-A3B/resolve/master/video_preprocessor_config.json
+```
+
+It sets `"video_processor_type": "Qwen3VLVideoProcessor"`. The file is small
+and safe to mirror next to the checkpoint.
+
 ## `nvfp4` KV cache fails
 
 RTX 4090 is SM89 and has no native FP4. Use:

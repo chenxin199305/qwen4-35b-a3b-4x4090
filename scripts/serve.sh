@@ -29,9 +29,11 @@ IFS=',' read -r -a GPU_ARR <<<"$GPU_IDS"
 [[ "$TP_SIZE" == "4" ]] || die "this recipe is TP4-only (TP_SIZE=4)"
 
 for gpu in "${GPU_ARR[@]}"; do
-    uuid="$(nvidia-smi --query-gpu=uuid --format=csv,noheader -i "$gpu")" || die "GPU $gpu not found"
-    if [[ "${DRY_RUN:-0}" != "1" ]] && nvidia-smi --query-compute-apps=gpu_uuid --format=csv,noheader | grep -Fxq "$uuid"; then
-        die "GPU $gpu is busy; stop the other process or change GPU_IDS"
+    used="$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -i "$gpu")" || die "GPU $gpu not found"
+    # A small keepalive process is harmless. Refuse only when a real workload
+    # already owns the card.
+    if [[ "${DRY_RUN:-0}" != "1" ]] && (( used > 4096 )); then
+        die "GPU $gpu is busy (${used} MiB used); stop the other process or change GPU_IDS"
     fi
 done
 
